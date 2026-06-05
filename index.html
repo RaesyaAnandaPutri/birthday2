@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Untukmu yang Istimewa ✨</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        /* Base Smooth Transition Custom Class */
+        .screen-fade {
+            transition: opacity 400ms ease-in-out, transform 400ms ease-in-out;
+            pointer-events: none;
+            display: none; /* Sembunyikan default */
+        }
+        .screen-fade.active {
+            opacity: 1 !important;
+            transform: scale(1) !important;
+            pointer-events: auto !important;
+            display: flex !important;
+        }
+        /* Custom Scrollbar Style */
+        .custom-scroll::-webkit-scrollbar {
+            width: 5px;
+        }
+        .custom-scroll::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* ANIMASI BALON BERTERBANGAN DI BACKGROUND 🎈 */
+        .bg-balloon {
+            position: absolute;
+            bottom: -80px;
+            opacity: 0.7;
+            animation: floatUp ease-in-out infinite;
+            z-index: 1;
+        }
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% { opacity: 0.75; }
+            90% { opacity: 0.75; }
+            100% {
+                transform: translateY(-115vh) rotate(20deg);
+                opacity: 0;
+            }
+        }
+
+        /* ANIMASI KEMBANG KERTAS (CONFETTI) */
+        .confetti-piece {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #ffd166;
+            top: -20px;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 40;
+        }
+        @keyframes fall {
+            0% { transform: translateY(0) rotate(0deg); }
+            100% { transform: translateY(105vh) rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex items-center justify-center overflow-hidden p-4 bg-gradient-to-tr from-[#fee2e2] via-[#fffbeb] to-[#f0fdf4] font-sans relative">
+
+    <audio id="bgm-birthday" loop>
+    <source src="bestpart.mp3" type="audio/mp3">
+</audio>
+
+    <button id="music-control" onclick="toggleMusic()" class="hidden fixed top-5 right-5 w-11 h-11 bg-white/80 backdrop-blur-md rounded-full shadow-lg z-50 flex items-center justify-center border border-slate-100 cursor-pointer active:scale-95 transition">
+        <span id="music-icon" class="text-xl">🔇</span>
+    </button>
+
+    <div id="global-balloons" class="absolute inset-0 pointer-events-none overflow-hidden z-0"></div>
+    <div id="confetti-box" class="absolute inset-0 pointer-events-none overflow-hidden hidden z-40"></div>
+
+    <div id="error-popup" class="hidden fixed inset-0 bg-black/30 backdrop-blur-sm flex items-center justify-center p-4 z-50 transition-all duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-full text-center shadow-2xl border border-slate-100 transform scale-95 transition-transform">
+            <div class="w-12 h-12 bg-rose-50 text-rose-500 rounded-full flex items-center justify-center mx-auto text-xl mb-3 font-bold">✕</div>
+            <h3 class="text-lg font-bold text-slate-800 mb-1">PIN Salah!</h3>
+            <p class="text-xs text-slate-500 mb-5 leading-relaxed">Kode yang kamu masukkan tidak cocok. Coba ingat-ingat lagi petunjuknya ya!</p>
+            <button onclick="closeErrorPopup()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-semibold py-3 rounded-xl text-xs tracking-wide transition cursor-pointer shadow-sm">
+                Coba Lagi
+            </button>
+        </div>
+    </div>
+
+    <div id="photo-modal" class="hidden fixed inset-0 bg-black/40 backdrop-blur-md flex flex-col items-center justify-center p-4 z-50 transition-all duration-300 opacity-0">
+        <div class="bg-white rounded-3xl p-4 max-w-xs w-full shadow-2xl border border-slate-100 flex flex-col items-center relative transform scale-95 transition-transform duration-300">
+            <button onclick="closePhotoModal()" class="absolute top-3 right-3 w-7 h-7 bg-slate-100 hover:bg-slate-200 text-slate-600 rounded-full flex items-center justify-center font-bold text-xs transition cursor-pointer z-10">✕</button>
+            <div id="modal-photo-bg" class="w-full h-48 rounded-2xl flex items-center justify-center text-5xl shadow-inner mb-4 transition-all duration-300">🌸</div>
+            <p id="modal-photo-text" class="font-bold text-slate-700 text-xs text-center px-2 mb-5 leading-tight">Momen manis bersama</p>
+            <div class="flex w-full gap-2">
+                <button onclick="prevPhoto()" class="flex-1 bg-pink-50 hover:bg-pink-100 text-pink-600 font-bold py-2.5 rounded-xl text-xs transition cursor-pointer">&larr; Sebelum</button>
+                <button onclick="nextPhoto()" class="flex-1 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-2.5 rounded-xl text-xs transition cursor-pointer shadow-sm">Lanjut &rarr;</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scr1" class="screen-fade active absolute inset-0 flex flex-col items-center justify-center p-4 z-10" style="opacity: 1; transform: scale(1);">
+        <div class="bg-white/90 backdrop-blur-md p-8 max-w-sm w-full text-center rounded-3xl border border-white/40 shadow-2xl">
+            <div class="flex justify-center gap-3 text-5xl mb-4">
+                <span>🎈</span><span>🎉</span><span>🎂</span>
+            </div>
+            <h1 class="text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-600 to-rose-500 tracking-tight mb-2">Hai, It's your day!</h1>
+            <p class="text-slate-500 font-medium text-sm px-2 mb-6">sebelum itu, isi nama kamu dulu ya!</p>
+            
+            <input type="text" id="visitor-name" placeholder="Ketik namamu di sini..." class="w-full mb-6 px-4 py-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-pink-400 focus:bg-white transition placeholder:text-slate-400 text-center">
+            
+            <button onclick="submitNameAndContinue()" class="w-full bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-bold py-4 px-6 rounded-2xl shadow-lg shadow-rose-200 transform active:scale-98 transition cursor-pointer text-[15px]">
+                Buka Kejutan ✨
+            </button>
+        </div>
+    </div>
+
+    <div id="scr2" class="screen-fade absolute inset-0 flex flex-col items-center justify-center p-4 z-10" style="opacity: 0; transform: scale(1.03);">
+        <div class="bg-white/90 backdrop-blur-md p-8 max-w-sm w-full text-center rounded-3xl border border-white/40 shadow-2xl">
+            <div class="text-4xl mb-3">🔒</div>
+            <h2 class="text-2xl font-bold text-slate-800 mb-1">Masukkan PIN  jangan sampai salah!</h2>
+            <p class="text-xs text-slate-400 font-medium mb-6">Petunjuk: tanggal lahir</p>
+            
+            <div class="flex justify-center gap-3 mb-8">
+                <div id="dot1" class="w-3.5 h-3.5 rounded-full bg-slate-200 transition-colors duration-200"></div>
+                <div id="dot2" class="w-3.5 h-3.5 rounded-full bg-slate-200 transition-colors duration-200"></div>
+                <div id="dot3" class="w-3.5 h-3.5 rounded-full bg-slate-200 transition-colors duration-200"></div>
+                <div id="dot4" class="w-3.5 h-3.5 rounded-full bg-slate-200 transition-colors duration-200"></div>
+            </div>
+
+            <div class="grid grid-cols-3 gap-3 max-w-[250px] mx-auto">
+                <button onclick="pressKey('1')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">1</button>
+                <button onclick="pressKey('2')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">2</button>
+                <button onclick="pressKey('3')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">3</button>
+                
+                <button onclick="pressKey('4')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">4</button>
+                <button onclick="pressKey('5')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">5</button>
+                <button onclick="pressKey('6')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">6</button>
+                
+                <button onclick="pressKey('7')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">7</button>
+                <button onclick="pressKey('8')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">8</button>
+                <button onclick="pressKey('9')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">9</button>
+                
+                <div class="opacity-0 pointer-events-none"></div>
+                <button onclick="pressKey('0')" class="bg-pink-50/60 hover:bg-pink-50 text-slate-700 font-bold text-lg py-4 rounded-2xl active:scale-95 transition cursor-pointer">0</button>
+                <button onclick="clearKey()" class="bg-slate-200 hover:bg-slate-300 text-slate-600 flex items-center justify-center rounded-2xl active:scale-95 transition cursor-pointer">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2M3 12l6.414 6.414a2 2 0 001.414.586H19a2 2 0 002-2V7a2 2 0 002-2h-8.172a2 2 0 00-1.414.586L3 12z"/></svg>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="scr3" class="screen-fade absolute inset-0 flex flex-col items-center justify-center p-4 z-10" style="opacity: 0; transform: scale(1.03);">
+        <div class="max-w-md w-full text-center px-4 bg-white/40 p-6 rounded-3xl backdrop-blur-xs">
+            <p class="text-[13px] font-bold text-pink-600 mb-3 flex items-center justify-center gap-1 uppercase tracking-widest animate-pulse">🎉 It's Your Birthday! 🎉</p>
+            <h1 class="text-5xl md:text-6xl font-black text-slate-800 mb-6 tracking-tight leading-tight">Happy<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-500 to-rose-500">Birthday!</span></h1>
+            <p class="text-[15px] text-slate-600 font-medium leading-relaxed max-w-xs mx-auto mb-10">Hari ini ulang tahun kamu ar. Semoga semua harapan kamu jadi kenyataan ya! 💝</p>
+            <button onclick="goTo(4)" class="inline-flex items-center gap-2 bg-gradient-to-r from-pink-500 to-rose-500 hover:opacity-95 text-white font-bold py-4 px-8 rounded-full shadow-lg shadow-rose-200 transform active:scale-95 transition cursor-pointer tracking-wide text-sm">
+                Lanjut ke Kue 🎂 &rarr;
+            </button>
+        </div>
+    </div>
+
+    <div id="scr4" class="screen-fade absolute inset-0 flex flex-col items-center justify-center p-4 z-10 cursor-pointer" onclick="blowOut()" style="opacity: 0; transform: scale(1.03);">
+        <div class="bg-white/90 backdrop-blur-md p-8 max-w-sm w-full text-center rounded-3xl border border-white/40 shadow-2xl flex flex-col items-center">
+            <div id="wish-instruction" class="text-center mb-8 w-full">
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Sebelum lanjut, Make a Wish dulu yuk! 🌟</h2>
+                <p class="text-slate-400 font-medium text-xs">Tap kotak ini untuk meniup lilinnya...</p>
+            </div>
+
+            <div class="w-full flex flex-col items-center justify-center my-4 h-40 relative">
+                <div class="flex gap-4 mb-1 z-10">
+                    <div class="flex flex-col items-center w-3">
+                        <div id="f1" class="w-3 h-4 bg-amber-400 rounded-full blur-[1px] animate-pulse shadow-[0_0_8px_#fbbf24]"></div>
+                        <div class="w-2 h-10 bg-gradient-to-b from-pink-400 to-rose-400 rounded-t-xs"></div>
+                    </div>
+                    <div class="flex flex-col items-center w-3">
+                        <div id="f2" class="w-3 h-4 bg-amber-400 rounded-full blur-[1px] animate-pulse shadow-[0_0_8px_#fbbf24]"></div>
+                        <div class="w-2 h-10 bg-gradient-to-b from-pink-400 to-rose-400 rounded-t-xs"></div>
+                    </div>
+                    <div class="flex flex-col items-center w-3">
+                        <div id="f3" class="w-3 h-4 bg-amber-400 rounded-full blur-[1px] animate-pulse shadow-[0_0_8px_#fbbf24]"></div>
+                        <div class="w-2 h-10 bg-gradient-to-b from-pink-400 to-rose-400 rounded-t-xs"></div>
+                    </div>
+                </div>
+                <div class="w-36 h-10 bg-pink-500 rounded-t-xl z-5 shadow-md flex items-center justify-around px-2 text-pink-300 text-[8px]">● ● ● ● ●</div>
+                <div class="w-44 h-12 bg-amber-100 rounded-t-md shadow-md flex items-center justify-around px-4 text-pink-400/60 text-[10px]">● ● ● ● ● ● ●</div>
+                <div class="w-52 h-3 bg-rose-600 rounded-full shadow-lg"></div>
+            </div>
+
+            <button id="btn-after-cake" onclick="event.stopPropagation(); goTo(5);" class="hidden w-full bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3.5 px-6 rounded-2xl shadow-md transition transform active:scale-95 cursor-pointer mt-4 text-xs tracking-wide uppercase">
+                Buka Amplop Surat 💌
+            </button>
+        </div>
+    </div>
+
+    <div id="scr5" class="screen-fade absolute inset-0 flex flex-col items-center justify-center p-4 z-10" style="opacity: 0; transform: scale(1.03);">
+        <div onclick="goTo(6)" class="bg-gradient-to-br from-pink-500 to-rose-500 p-8 max-w-sm w-full text-center cursor-pointer transform hover:scale-102 active:scale-98 transition duration-300 flex flex-col items-center justify-center rounded-3xl shadow-xl border border-white/20">
+            <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-3xl mb-5 shadow-lg animate-bounce">💌</div>
+            <h2 class="text-2xl font-extrabold text-white tracking-tight mb-2">kartu rahasia ini HAHAHA</h2>
+            <p class="text-pink-100 font-semibold text-xs tracking-wider uppercase opacity-80">Tap untuk membuka...</p>
+        </div>
+    </div>
+
+    <div id="scr6" class="screen-fade absolute inset-0 flex flex-col items-center justify-center p-4 z-10" style="opacity: 0; transform: scale(1.03);">
+        <div class="bg-white/90 backdrop-blur-md p-6 pt-8 max-w-sm w-full text-center relative border border-white/40 rounded-3xl shadow-2xl">
+            <div class="text-4xl mb-2 flex justify-center">💝</div>
+            <h1 class="text-2xl font-extrabold text-slate-800 mb-4">Buat orang yang suka nyebelin</h1>
+            
+            <div class="custom-scroll text-left text-[14px] text-slate-600 space-y-4 max-h-[260px] overflow-y-auto pr-2 border border-slate-100 rounded-2xl p-4 bg-white/50 leading-relaxed">
+                <p class="font-bold text-pink-600">Hai <span id="dynamic-name">kamu</span>,</p>
+                <p>Selamat ulang tahun ya arr! 🎉</p>
+                <p>Hari ini usia kamu bertambah ar, cie uda besar yaa kamu, gimana rasanya jadi anak besar? HAHAHA.
+                    Di usia yang spesial ini, aku punya banyak harapan untuk kamu ar, semoga dihari ulang tahun kamu dan seterusnya kamu selalu dikelilingi hal baik ya dan orang-orang baik ya. semoga kebahagiaan selalu menyertai kamu, aku harap semua mimpi dan rencana yang kamu susun bisa satu per satu terwujud.
+                    terima kasih ya sudah keren selama 17 tahun ini, aku harap kamu selalu bangga dengan diri kamu sendiri dan juga semoga kamu bisa selalu bersyukur untuk semua hal yang sudah kamu capai selama ini. aku harap kamu bisa terus berkembang menjadi pribadi yang lebih baik lagi kedepannya,
+                    semoga kamu juga bisa bersyukur untuk hari hari yang sudah kamu lalui selama ini. semua harapan yang terbaik untuk kamu ya! aamiin!
+                    :</p>
+                <p class="flex items-start gap-1.5">✨ <span>Semua mimpi kamu jadi kenyataan</span></p>
+                <p class="flex items-start gap-1.5">💖 <span>Selalu dikelilingi orang-orang yang kamu sayang</span></p>
+                <p>Terima kasih suda mw jadi besplen ak HAHAHA 🎂🥳</p>
+            </div>
+
+            <button onclick="goTo(7)" class="w-full mt-5 bg-gradient-to-r from-pink-500 to-rose-500 text-white font-bold py-3.5 rounded-xl text-xs tracking-wider uppercase transition shadow-md cursor-pointer">
+                Harapan aku untuk kamu📸
+            </button>
+        </div>
+    </div>
+
+    <div id="scr7" class="screen-fade absolute inset-0 flex flex-col items-center justify-center p-4 z-10" style="opacity: 0; transform: scale(1.03);">
+        <div class="bg-white/90 backdrop-blur-md p-5 max-w-sm w-full rounded-3xl border border-white/40 shadow-2xl flex flex-col h-[90vh] max-h-[640px]">
+            <div class="text-center mb-4 shrink-0">
+                <h1 class="text-2xl font-black text-slate-800 flex items-center justify-center gap-2">harapan aku untuk kamu 📷</h1>
+                <p class="text-slate-400 font-medium text-xs mt-0.5">Tap foto untuk melihat detail</p>
+            </div>
+
+            <div class="custom-scroll flex-1 overflow-y-auto pr-1 pb-2 space-y-5">
+    <div class="grid grid-cols-2 gap-3">
+        
+        <div onclick="openPhotoModal(0)" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col cursor-pointer transform hover:scale-102 transition duration-200">
+            <div class="h-24 overflow-hidden"><img src="foto1.jpeg" class="w-full h-full object-cover"></div>
+            <div class="p-2.5 text-center"><p class="font-bold text-slate-700 text-[11px]">dikelilingi hal-hal baik</p></div>
+        </div>
+
+        <div onclick="openPhotoModal(1)" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col cursor-pointer transform hover:scale-102 transition duration-200">
+            <div class="h-24 overflow-hidden"><img src="foto2.jpeg" class="w-full h-full object-cover"></div>
+            <div class="p-2.5 text-center"><p class="font-bold text-slate-700 text-[11px]">menjadi pribadi yang lebih baik</p></div>
+        </div>
+
+                        <div onclick="openPhotoModal(2)" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 cursor-pointer transform hover:scale-102 transition duration-200">
+            <div class="h-24 overflow-hidden">
+                <img src="foto3.jpeg" class="w-full h-full object-cover object-top">
+            </div>
+            <div class="p-2.5 text-center"><p class="font-bold text-slate-700 text-[11px]">Selalu bersyukur</p></div>
+        </div>
+
+        <div onclick="openPhotoModal(3)" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col cursor-pointer transform hover:scale-102 transition duration-200">
+            <div class="h-24 overflow-hidden"><img src="foto4.jpeg" class="w-full h-full object-cover"></div>
+            <div class="p-2.5 text-center"><p class="font-bold text-slate-700 text-[11px]">bahagia dan sehat selalu</p></div>
+        </div>
+
+        <div onclick="openPhotoModal(4)" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 flex flex-col cursor-pointer transform hover:scale-102 transition duration-200">
+            <div class="h-24 overflow-hidden"><img src="foto5.jpeg" class="w-full h-full object-cover"></div>
+            <div class="p-2.5 text-center"><p class="font-bold text-slate-700 text-[11px]">bisa mencapai impian</p></div>
+        </div>
+
+                <div onclick="openPhotoModal(5)" class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100 cursor-pointer transform hover:scale-102 transition duration-200">
+        <div class="h-24 overflow-hidden">
+            <img src="foto6.jpeg" class="w-full h-full object-cover object-top">
+        </div>
+        <div class="p-2.5 text-center">
+            <p class="font-bold text-slate-700 text-[11px]">erkati rezeki yang berkah</p>
+        </div>
+    </div>
+
+    </div>
+    </div>
+
+                <div class="bg-pink-50/70 p-4 rounded-2xl border border-pink-100/60 mt-2">
+                    <label class="block text-xs font-bold text-pink-700 mb-2 text-left flex items-center gap-1">💬 Siapa tau mau bales lewat wa:</label>
+                    <textarea id="wa-message" rows="2" placeholder="Tulis ucapan terima kasih atau perasaanmu di sini..." class="w-full p-2.5 bg-white border border-pink-200 rounded-xl text-xs font-medium text-slate-700 focus:outline-hidden focus:ring-2 focus:ring-pink-400 transition resize-none"></textarea>
+                    <button onclick="sendWhatsAppReply()" class="w-full mt-2 bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-2 rounded-xl text-[11px] tracking-wide transition shadow-xs cursor-pointer flex items-center justify-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397 0 11.93 0c3.165.001 6.14 1.233 8.377 3.473 2.235 2.24 3.461 5.218 3.46 8.384-.003 6.582-5.338 11.93-11.87 11.93h-.001c-2.007-.001-3.98-.535-5.739-1.551L0 24zm6.59-4.846c1.655.982 3.511 1.5 5.409 1.51h.005c5.444 0 9.873-4.43 9.876-9.88 0-2.64-1.026-5.123-2.889-6.988a9.82 9.82 0 0 0-6.98-2.87c-5.449 0-9.878 4.432-9.882 9.881a9.837 9.837 0 0 0 1.5 5.063l-.995 3.633 3.725-.976zm10.163-4.664c.28-.14.463-.21.523-.31.06-.1.06-.57-.015-.715-.075-.145-.463-.6-.64-.814-.17-.206-.346-.226-.522-.226-.14-.005-.3-.005-.462-.005-.16 0-.422.06-.643.302-.222.24-.845.825-.845 2.012 0 1.187.865 2.334.985 2.495.12.16 1.701 2.597 4.12 3.645.575.25 1.024.4 1.373.51.58.183 1.107.157 1.523.096.465-.07 1.42-.58 1.62-1.14.2-.56.2-1.04.14-1.14-.06-.1-.223-.16-.503-.3z"/></svg>
+                        Kirim ke WhatsApp
+                    </button>
+                </div>
+            </div>
+
+           <!-- Container Pembungkus (Pastikan class max-w-nya diatur) -->
+<div class="w-full max-w-md mx-auto p-4"> <!-- max-w-md membuat kotak lebih lebar -->
+    
+    <div class="pt-6 shrink-0"> <!-- pt-6 memberi ruang lebih lega di atas -->
+        <button onclick="backToHome()" class="w-full bg-slate-800 hover:bg-slate-700 text-white font-bold py-4 rounded-2xl text-sm tracking-widest uppercase shadow-lg transition transform active:scale-98 cursor-pointer flex items-center justify-center gap-3">
+            <span class="text-lg">🔄</span> Ulangi Kejutan
+        </button>
+    </div>
+
+</div>
+
+    <script>
+        const TARGET_PIN = "0606";
+        let typedPin = "";
+        let isBlown = false;
+        let userName = "";
+
+        // GANTI NOMOR DI BAWAH INI DENGAN NOMOR WHATSAPP KAMU (Gunakan format kode negara, cth: 628...)
+        const MY_PHONE_NUMBER = "6283183921389"; 
+
+const albumData = [
+    { src: "foto1.jpeg", text: "dikelilingi hal-hal baik" },
+    { src: "foto2.jpeg", text: "menjadi pribadi yang lebih baik" },
+    { src: "foto3.jpeg", text: "selalu bersyukur" },
+    { src: "foto4.jpeg", text: "bahagia dan sehat selalu" },
+    { src: "foto5.jpeg", text: "bisa mencapai impian" },
+    { src: "foto6.jpeg", text: "diberkati rezeki yang berkah" }
+];
+        let currentPhotoIndex = 0;
+
+        // Fungsi Ambil Nama & Lanjut ke Numpad PIN
+        function submitNameAndContinue() {
+            const inputVal = document.getElementById('visitor-name').value.trim();
+            userName = inputVal !== "" ? inputVal : "Kamu";
+            
+            // Pasang nama ke teks surat di Screen 6
+            document.getElementById('dynamic-name').innerText = userName;
+            
+            goTo(2);
+        }
+
+        // Kontrol Musik Latar (BGM)
+        function toggleMusic() {
+            const audio = document.getElementById('bgm-birthday');
+            const icon = document.getElementById('music-icon');
+            if (audio.paused) {
+                audio.play().catch(e => console.log("Audio play digagalkan oleh browser policy"));
+                icon.innerText = "🔊";
+            } else {
+                audio.pause();
+                icon.innerText = "🔇";
+            }
+        }
+
+        function goTo(num) {
+            for (let i = 1; i <= 7; i++) {
+                const el = document.getElementById(`scr${i}`);
+                if (el && el.classList.contains('active')) {
+                    el.classList.remove('active');
+                    el.style.opacity = '0';
+                    el.style.transform = 'scale(0.96)';
+                    setTimeout(() => {
+                        if(!el.classList.contains('active')) {
+                            el.style.display = 'none';
+                        }
+                    }, 400);
+                }
+            }
+            
+            setTimeout(() => {
+                const targetEl = document.getElementById(`scr${num}`);
+                if (targetEl) {
+                    targetEl.style.display = 'flex';
+                    targetEl.offsetHeight; 
+                    targetEl.classList.add('active');
+                }
+            }, 100);
+
+            // Trigger efek musik & kembang kertas setelah lolos dari Input PIN (Screen 2) ke HBD (Screen 3)
+            if (num === 3) {
+                startConfettiEffect();
+                // Munculkan tombol kontrol musik terapung
+                document.getElementById('music-control').classList.remove('hidden');
+                
+                // Nyalakan musik otomatis
+                const audio = document.getElementById('bgm-birthday');
+                audio.play().then(() => {
+                    document.getElementById('music-icon').innerText = "🔊";
+                }).catch(() => {
+                    console.log("Menunggu interaksi user untuk memutar audio.");
+                });
+            } else if (num !== 4 && num !== 3) {
+                document.getElementById('confetti-box').classList.add('hidden');
+            }
+        }
+
+        function backToHome() {
+            clearKey();
+            isBlown = false;
+            closePhotoModal();
+            
+            document.getElementById('f1').classList.remove('hidden');
+            document.getElementById('f2').classList.remove('hidden');
+            document.getElementById('f3').classList.remove('hidden');
+            document.getElementById('btn-after-cake').classList.add('hidden');
+            document.getElementById('wa-message').value = "";
+            document.getElementById('visitor-name').value = "";
+            document.getElementById('wish-instruction').innerHTML = `
+                <h2 class="text-2xl font-extrabold text-slate-800 mb-1">Make a Wish! 🌟</h2>
+                <p class="text-slate-400 font-medium text-xs">Tap kotak ini untuk meniup lilinnya...</p>
+            `;
+            
+            // Reset Audio
+            const audio = document.getElementById('bgm-birthday');
+            audio.pause();
+            audio.currentTime = 0;
+            document.getElementById('music-icon').innerText = "🔇";
+            document.getElementById('music-control').classList.add('hidden');
+            
+            goTo(1);
+        }
+
+        function pressKey(char) {
+            if (typedPin.length < 4) {
+                typedPin += char;
+                updatePinDots();
+            }
+            if (typedPin.length === 4) {
+                setTimeout(() => {
+                    if (typedPin === TARGET_PIN) {
+                        goTo(3);
+                    } else {
+                        showErrorPopup();
+                        clearKey();
+                    }
+                }, 200);
+            }
+        }
+
+        function showErrorPopup() {
+            const popup = document.getElementById('error-popup');
+            popup.classList.remove('hidden');
+            popup.style.display = 'flex';
+            setTimeout(() => {
+                popup.querySelector('div').classList.remove('scale-95');
+                popup.querySelector('div').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeErrorPopup() {
+            const popup = document.getElementById('error-popup');
+            popup.querySelector('div').classList.remove('scale-100');
+            popup.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                popup.classList.add('hidden');
+                popup.style.display = 'none';
+            }, 200);
+        }
+
+        function clearKey() {
+            typedPin = "";
+            updatePinDots();
+        }
+
+        function updatePinDots() {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`dot${i}`);
+                if (dot) {
+                    if (i <= typedPin.length) {
+                        dot.classList.remove('bg-slate-200');
+                        dot.classList.add('bg-pink-500');
+                    } else {
+                        dot.classList.remove('bg-pink-500');
+                        dot.classList.add('bg-slate-200');
+                    }
+                }
+            }
+        }
+
+        function generateBackgroundBalloons() {
+            const wrapper = document.getElementById('global-balloons');
+            if(!wrapper) return;
+            wrapper.innerHTML = '';
+            const softColors = ['#fecdd3', '#fef3c7', '#dbffe4', '#e0f2fe', '#f3e8ff', '#fae8ff'];
+            for(let i = 0; i < 15; i++) {
+                const balloon = document.createElement('div');
+                balloon.className = 'bg-balloon';
+                balloon.style.left = Math.random() * 90 + 'vw';
+                balloon.style.animationDelay = Math.random() * 6 + 's';
+                balloon.style.animationDuration = (Math.random() * 5 + 7) + 's';
+                balloon.innerHTML = `
+                    <svg width="40" height="55" viewBox="0 0 60 80" fill="${softColors[Math.floor(Math.random() * softColors.length)]}">
+                        <ellipse cx="30" cy="35" rx="25" ry="30"/>
+                        <polygon points="30,65 26,71 34,71"/>
+                    </svg>
+                `;
+                wrapper.appendChild(balloon);
+            }
+        }
+
+        function startConfettiEffect() {
+            const container = document.getElementById('confetti-box');
+            container.classList.remove('hidden');
+            container.innerHTML = '';
+            const hexColors = ['#ff0055', '#ff9f1c', '#2ec4b6', '#eab308', '#ec4899', '#3b82f6', '#4ade80'];
+            for (let i = 0; i < 70; i++) {
+                const drop = document.createElement('div');
+                drop.className = 'confetti-piece';
+                drop.style.left = Math.random() * 100 + 'vw';
+                drop.style.backgroundColor = hexColors[Math.floor(Math.random() * hexColors.length)];
+                drop.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+                drop.style.animationDelay = Math.random() * 1.5 + 's';
+                container.appendChild(drop);
+            }
+        }
+
+        function blowOut() {
+            if (!isBlown) {
+                document.getElementById('f1').classList.add('hidden');
+                document.getElementById('f2').classList.add('hidden');
+                document.getElementById('f3').classList.add('hidden');
+                document.getElementById('wish-instruction').innerHTML = `
+                    <h2 class="text-2xl font-extrabold text-pink-600 mb-1">Lilin Padam! 🎉</h2>
+                    <p class="text-slate-500 font-medium text-xs">Semoga semua harapan baikmu dikabulkan...</p>
+                `;
+                document.getElementById('btn-after-cake').classList.remove('hidden');
+                isBlown = true;
+            }
+        }
+
+        function openPhotoModal(index) {
+    currentPhotoIndex = index;
+    updateModalContent(); // Ini memanggil fungsi untuk memasukkan gambar
+    const modal = document.getElementById('photo-modal');
+    modal.classList.remove('hidden');
+    modal.style.display = 'flex';
+    // Gunakan requestAnimationFrame agar transisi lebih mulus
+    requestAnimationFrame(() => {
+        modal.classList.remove('opacity-0');
+        modal.classList.add('opacity-100');
+        modal.querySelector('div').classList.remove('scale-95');
+        modal.querySelector('div').classList.add('scale-100');
+    });
+}
+
+        function closePhotoModal() {
+            const modal = document.getElementById('photo-modal');
+            if(!modal) return;
+            modal.classList.remove('opacity-100');
+            modal.querySelector('div').classList.remove('scale-100');
+            modal.querySelector('div').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.style.display = 'none';
+            }, 250);
+        }
+
+        function nextPhoto() {
+            currentPhotoIndex = (currentPhotoIndex + 1) % albumData.length;
+            updateModalContent();
+        }
+
+        function prevPhoto() {
+            currentPhotoIndex = (currentPhotoIndex - 1 + albumData.length) % albumData.length;
+            updateModalContent();
+        }
+
+                function updateModalContent() {
+            const photo = albumData[currentPhotoIndex];
+            const modalBg = document.getElementById('modal-photo-bg');
+            
+            // Gunakan object-contain agar foto tampil utuh tanpa terpotong
+            modalBg.innerHTML = `<img src="${photo.src}" class="w-full h-full object-contain">`;
+            
+            document.getElementById('modal-photo-text').innerText = photo.text;
+        }
+        // Fungsi Mengirim Teks Balasan Via WhatsApp Web / App API
+        function sendWhatsAppReply() {
+            const txt = document.getElementById('wa-message').value.trim();
+            if (txt === "") {
+                alert("Ketik pesan balasan terlebih dahulu ya!");
+                return;
+            }
+            const encodedText = encodeURIComponent(`Hai! Ini balasan dari ${userName}:\n\n"${txt}"`);
+            const targetUrl = `https://api.whatsapp.com/send?phone=${MY_PHONE_NUMBER}&text=${encodedText}`;
+            window.open(targetUrl, '_blank');
+        }
+
+        window.onload = function() {
+            generateBackgroundBalloons();
+        };
+    </script>
+</body>
+</html>
